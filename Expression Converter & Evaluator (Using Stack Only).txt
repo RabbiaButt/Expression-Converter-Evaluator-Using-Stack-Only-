@@ -1,0 +1,112 @@
+import java.util.Stack;
+import java.util.Scanner;
+
+public class ExpressionApp {
+
+    // Function to get precedence of operators
+    private static int precedence(char ch) {
+        switch (ch) {
+            case '+':
+            case '-':
+                return 1;
+            case '*':
+            case '/':
+                return 2;
+            case '^':
+                return 3;
+        }
+        return -1;
+    }
+
+    // Function to convert Infix expression to Postfix
+    public static String infixToPostfix(String expression) {
+        Stack<Character> stack = new Stack<>();
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < expression.length(); i++) {
+            char c = expression.charAt(i);
+
+            // If operand, add to result
+            if (Character.isLetterOrDigit(c)) {
+                result.append(c);
+            }
+            // If '(', push to stack
+            else if (c == '(') {
+                stack.push(c);
+            }
+            // If ')', pop till '('
+            else if (c == ')') {
+                while (!stack.isEmpty() && stack.peek() != '(') {
+                    result.append(stack.pop());
+                }
+                stack.pop();
+            }
+            // Operator encountered
+            else {
+                while (!stack.isEmpty() && precedence(c) <= precedence(stack.peek())) {
+                    result.append(stack.pop());
+                }
+                stack.push(c);
+            }
+        }
+
+        // Pop all remaining operators
+        while (!stack.isEmpty()) {
+            result.append(stack.pop());
+        }
+
+        return result.toString();
+    }
+
+    // Function to evaluate a postfix expression
+    public static int evaluatePostfix(String expression) {
+        Stack<Integer> stack = new Stack<>();
+
+        for (int i = 0; i < expression.length(); i++) {
+            char c = expression.charAt(i);
+
+            if (Character.isDigit(c)) {
+                stack.push(c - '0'); // convert char to int
+            } else {
+                int val2 = stack.pop();
+                int val1 = stack.pop();
+
+                switch (c) {
+                    case '+':
+                        stack.push(val1 + val2);
+                        break;
+                    case '-':
+                        stack.push(val1 - val2);
+                        break;
+                    case '*':
+                        stack.push(val1 * val2);
+                        break;
+                    case '/':
+                        stack.push(val1 / val2);
+                        break;
+                }
+            }
+        }
+        return stack.pop();
+    }
+
+    // Main method
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("=== Stack Based Expression Application ===");
+        System.out.print("Enter an infix expression (like 3+5*(2-1)): ");
+        String infix = sc.nextLine();
+
+        String postfix = infixToPostfix(infix);
+        System.out.println("\nPostfix Expression: " + postfix);
+
+        // Check if numeric before evaluating
+        if (postfix.matches("[0-9+\\-*/]+")) {
+            int result = evaluatePostfix(postfix);
+            System.out.println("Evaluated Result: " + result);
+        } else {
+            System.out.println("Contains variables; cannot evaluate.");
+        }
+    }
+}
